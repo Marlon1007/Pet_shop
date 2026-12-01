@@ -1,8 +1,9 @@
 import { LoginAuthDto } from './login-auth.dto';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsString, Matches, MaxLength } from 'class-validator';
 
 export class RegisterAuthDto extends LoginAuthDto {
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/)
+  @MaxLength(100)
   name!: string;
 }

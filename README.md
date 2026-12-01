@@ -117,6 +117,30 @@ src/modules/pet/pet.service.spec.ts src/modules/pet/pet.controller.spec.ts`.
 
 ## Authentication
 
-`POST /auth/login` accepts `email` and `password`. Registration also requires
-`name`. Access tokens expire eight hours after login. Sign in again to obtain a
-token with the updated duration.
+Public registration at `POST /auth/register` accepts `name`, `email` and
+`password`. New accounts can sign in immediately and have full staff access.
+`POST /auth/login` returns a bearer JWT for the current session, and
+`POST /auth/logout` revokes that session. Exchanging a valid recovery token
+for a new password at `POST /auth/reset-password` revokes all account sessions.
+
+Set `JWT_SECRET` to a random signing key in the local, ignored
+`.env.development` file or in the process environment. For example, generate
+a value with `openssl rand -hex 32`. The auth configuration reads process
+variables first. `JWT_SESSION_TTL_SECONDS` defaults to `28800`. Change it and
+restart Nest to give newly issued tokens a different lifetime. Set
+`FRONTEND_URL` to the Angular origin if it differs from `http://localhost:4200`.
+
+Run `npm run migration:run` with the existing PostgreSQL configuration before
+starting the updated backend. This migration adds two tables. Existing users
+keep their accounts and passwords and sign in again to obtain a session-backed JWT.
+
+Start or reuse a local Mailpit instance. To start an instance with Podman:
+
+```bash
+podman run --rm --name pet-shop-mailpit -p 127.0.0.1:8025:8025 docker.io/axllent/mailpit
+```
+
+The backend sends through Mailpit's HTTP API. `MAILPIT_URL` defaults to
+`http://127.0.0.1:8025` and `MAIL_FROM` defaults to `no-reply@pet-shop.test`.
+Use a test account, request a reset from the login screen, and open the link
+from the Mailpit inbox. The link expires after 15 minutes and can be used once.
